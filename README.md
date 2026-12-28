@@ -8,20 +8,7 @@ The [cleanup policy](https://docs.gitlab.com/user/packages/container_registry/re
 - **No proof, no deletion.** "There is no such branch" is not enough. A merged or closed merge request must show that the branch existed.
 - **All or nothing when reading.** If one list from GitLab is not complete, nothing is deleted.
 
-```
-$ npx github:bydarkpixel/registry-branch-gc#v0.1.0 --tag "{branch}" --tag "mr-{mr}"
-
-TAG               MATCH         DECISION  REASON
-web:feature-cart  feature-cart  delete    branch is gone, !41 is merged
-web:feature-menu  feature-menu  keep      live branch feature/menu
-web:latest        latest        keep      latest
-web:main          main          keep      default branch main
-web:mr-41         !41           delete    !41 is merged
-web:nightly       nightly       unknown   no live branch, and no merge request proves that there was one
-
-Images: 1. Tags: 2 delete, 3 keep, 1 unknown, 0 without a matching pattern.
-Dry run: nothing was deleted. Add --delete to delete the tags marked "delete".
-```
+![A dry run shows every tag with a decision and a reason: the images of a merged branch are marked "delete", live branches, main and latest are kept. With --delete the marked tags are gone](docs/demo.gif)
 
 ## Install
 
@@ -30,7 +17,7 @@ There is nothing to install. You need Node 22 or newer and git:
 ```sh
 export GITLAB_TOKEN=... # see "Token"
 
-npx github:bydarkpixel/registry-branch-gc#v0.1.0 --url https://gitlab.example.com --project group/app --tag "{branch}"
+npx github:bydarkpixel/registry-branch-gc#v0.1.1 --url https://gitlab.example.com --project group/app --tag "{branch}"
 ```
 
 npm 12 and newer do not run packages from GitHub without your permission. Add `--allow-git=root` directly after `npx`.
@@ -107,7 +94,7 @@ The token is never printed, and it goes only to the address in `--url`. Redirect
 
     ```yaml
     include:
-      - remote: https://raw.githubusercontent.com/bydarkpixel/registry-branch-gc/v0.1.0/templates/registry-branch-gc.yml
+      - remote: https://raw.githubusercontent.com/bydarkpixel/registry-branch-gc/v0.1.1/templates/registry-branch-gc.yml
         inputs:
           tags: '{branch} mr-{mr}'
     ```
@@ -127,6 +114,10 @@ The job runs only in scheduled pipelines, and in every one of them. The other in
 - **Empty images stay in the list of GitLab.** Only tags are deleted, never the image repository.
 - **A small gap remains.** If somebody pushes a branch again in the same seconds in which its tag is deleted, the image can be lost. GitLab can also answer from a cache that is up to 30 seconds old. Run the pipeline of the branch again to get the image back.
 - **A private certificate authority** needs the environment variable [`NODE_EXTRA_CA_CERTS`](https://nodejs.org/api/cli.html#node_extra_ca_certsfile).
+
+## Help
+
+Questions and bugs: [open an issue](https://github.com/bydarkpixel/registry-branch-gc/issues). If you want somebody to set this up for you, write to [DarkPixel](https://dark-pixel.com).
 
 ## License
 
