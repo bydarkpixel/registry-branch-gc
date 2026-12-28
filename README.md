@@ -52,7 +52,7 @@ Tags that match none of your patterns are never touched. Every pattern has one p
 
 The part before `:` is the name of the image inside the project. Without it, a pattern is for all images of the project.
 
-Use a pattern like `{branch}:*` only when these images belong to one branch each. If an image also has a version, or the tag of a live branch, all its tags stay.
+Use a pattern like `{branch}:*` only when these images belong to one branch each. If an image also has a version, or a tag of a live branch such as `main` or `main-1a2b3c`, all its tags stay.
 
 ## What is deleted and what stays
 
