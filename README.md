@@ -80,7 +80,7 @@ Tags without proof are shown as `unknown` and stay. There is no option to delete
 | `--tag <pattern>` | required | How your tags are named. Repeat it for more patterns. |
 | `--url <url>` | `$CI_SERVER_URL` | Address of GitLab, also with a path, such as `https://example.com/gitlab`. |
 | `--project <id>` | `$CI_PROJECT_ID` | ID or path of the project. |
-| `--keep <pattern>` | | Tags that always stay, such as `stable-*` or `web:demo`. Repeat it for more patterns. |
+| `--keep <pattern>` | | Tags that always stay, such as `stable-*` or `web:demo`. Repeat it for more patterns. An empty pattern is an error. |
 | `--min-age <days>` | `7` | Keep younger images, and images of merge requests that ended recently. |
 | `--max <number>` | `100` | Delete at most this many tags in one run. |
 | `--delete` | off | Really delete. |

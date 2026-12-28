@@ -28,6 +28,8 @@ test('wrong options end with code 2 before any request, without the token', asyn
     const cases = [
         [[], goodEnv, /--tag "\{branch\}"/],
         [['--tag', ''], goodEnv, /--tag "\{branch\}"/],
+        [['--tag', '{branch}', '--keep', ''], goodEnv, /--keep is empty/],
+        [['--tag', '{branch}', '--keep', 'stable-*', '--keep', ' '], goodEnv, /--keep is empty/],
         [['--tag', '{branch}', '--dry'], goodEnv, /--dry/],
         [['--tag', '{branch}', 'extra'], goodEnv, /extra/],
         [['--tag', '{branch}', '--min-age', '-1'], goodEnv, /--min-age/],
@@ -83,7 +85,7 @@ test('the CI template is a dry run in schedules only, and deletes with delete: t
     const dryRun = await runTemplate(inputs, env);
 
     assert.deepEqual(dryRun.job.rules, [{ if: '$CI_PIPELINE_SOURCE == "schedule"' }]);
-    assert.ok(dryRun.job.script[1].includes(`/refs/tags/v${version}.tar.gz `));
+    assert.ok(dryRun.job.script.at(-1).includes(`/refs/tags/v${version}.tar.gz `));
     assert.equal(dryRun.code, 0);
     assert.match(dryRun.stdout, /2 delete, 2 keep.*\n.*Dry run/);
     assert.equal(gitlab.tagsLeft().length, 4);
@@ -94,4 +96,9 @@ test('the CI template is a dry run in schedules only, and deletes with delete: t
     assert.deepEqual(gitlab.tagsLeft(), ['done-too', 'main']);
 
     assert.equal((await runTemplate(inputs, { ...env, GITLAB_TOKEN: 'wrong' })).code, 1);
+
+    const withoutKeep = await runTemplate({ tags: inputs.tags }, env);
+
+    assert.equal(withoutKeep.code, 0);
+    assert.match(withoutKeep.stdout, /1 delete, 1 keep/);
 });

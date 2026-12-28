@@ -64,7 +64,7 @@ export function parseOptions(args, env) {
     return {
         patterns,
         project,
-        keepPatterns: splitWords(values.keep).map(parseKeepPattern),
+        keepPatterns: parseKeep(values.keep),
         url: parseUrl(values.url ?? env.CI_SERVER_URL),
         minAge: parseNumber('--min-age', values['min-age'], 0),
         max: parseNumber('--max', values.max, 1),
@@ -79,6 +79,15 @@ function readValues(args) {
     } catch (error) {
         throw new UsageError(error.message);
     }
+}
+
+/** An empty text is often a CI variable that is not set. Without this error its tags would be deleted. */
+function parseKeep(texts) {
+    if (texts.some((text) => text.trim() === '')) {
+        throw new UsageError('--keep is empty. Give it a pattern, for example --keep "stable-*", or leave it out.');
+    }
+
+    return splitWords(texts).map(parseKeepPattern);
 }
 
 /** One CI variable can carry several patterns. Tags cannot contain spaces. */
