@@ -1,0 +1,41 @@
+spec:
+  inputs:
+    tags:
+      description: 'How your tags are named, for example "{branch}". Put spaces between several patterns.'
+    delete:
+      description: 'Really delete. With false the job only shows what it would delete.'
+      type: boolean
+      default: false
+    keep:
+      description: 'Tags that always stay, for example "stable-*". Put spaces between several patterns.'
+      default: ''
+    min_age:
+      description: 'Keep younger images and images of recently ended merge requests. In days.'
+      type: number
+      default: 7
+    max:
+      description: 'Delete at most this many tags in one run.'
+      type: number
+      default: 100
+    stage:
+      description: 'Stage of the job.'
+      default: test
+---
+registry-branch-gc:
+  stage: $[[ inputs.stage ]]
+  image: node:24-alpine
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  variables:
+    GIT_STRATEGY: none
+  before_script: []
+  script:
+    - if [ "$[[ inputs.delete ]]" = "true" ]; then set -- --delete; else set --; fi
+    - >-
+      npx --yes --allow-remote=root
+      https://github.com/bydarkpixel/registry-branch-gc/archive/refs/tags/v0.1.0.tar.gz
+      --tag "$[[ inputs.tags ]]"
+      --keep "$[[ inputs.keep ]]"
+      --min-age "$[[ inputs.min_age ]]"
+      --max "$[[ inputs.max ]]"
+      "$@"

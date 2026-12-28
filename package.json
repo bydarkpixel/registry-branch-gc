@@ -1,0 +1,49 @@
+{
+  "name": "registry-branch-gc",
+  "version": "0.1.0",
+  "description": "Delete Docker images from the GitLab container registry when their branch or merge request is gone. Dry run by default.",
+  "keywords": [
+    "gitlab",
+    "gitlab-ci",
+    "container-registry",
+    "docker",
+    "docker-image",
+    "cleanup",
+    "garbage-collection",
+    "branch",
+    "merge-request"
+  ],
+  "license": "MIT",
+  "author": "DarkPixel (https://dark-pixel.com)",
+  "homepage": "https://github.com/bydarkpixel/registry-branch-gc#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bydarkpixel/registry-branch-gc.git"
+  },
+  "bugs": "https://github.com/bydarkpixel/registry-branch-gc/issues",
+  "type": "module",
+  "bin": {
+    "registry-branch-gc": "bin/registry-branch-gc.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "yaml": "^2.8.0"
+  }
+}
