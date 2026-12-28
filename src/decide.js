@@ -91,7 +91,9 @@ function findTagKeepReason({ image, name }, { matched, keepPatterns, evidence })
     // With "{branch}:*" the name of the image stands for the branch. A tag there is often a commit hash, which can
     // consist of digits only, so the tag alone says nothing. All tags of the image together do.
     if (matched.some(({ pattern }) => pattern.inImage)) {
-        const otherTag = image.tagNames.find((tagName) => evidence.live.has(tagName) || isReleaseTag(tagName));
+        const otherTag = image.tagNames.find(
+            (tagName) => startsWithLiveName(tagName, evidence) || isReleaseTag(tagName),
+        );
 
         return otherTag && { reason: `image is not for one branch, it has the tag ${otherTag}` };
     }
@@ -173,6 +175,13 @@ function decideByProof(proof, { candidates, minAge, now }) {
 
 function findEndDate(mergeRequest) {
     return mergeRequest.merged_at ?? mergeRequest.closed_at ?? mergeRequest.updated_at;
+}
+
+/** True for `main`, and also for `main-1a2b3c`. */
+function startsWithLiveName(tagName, { live }) {
+    const parts = tagName.split('-');
+
+    return live.has(tagName) || parts.some((_, index) => live.has(parts.slice(0, index + 1).join('-')));
 }
 
 function isReleaseTag(tagName) {

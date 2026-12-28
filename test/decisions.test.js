@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { parseTagPattern } from '../src/patterns.js';
+import { sweep } from '../src/sweep.js';
 import { branch, image, imageTag, mergeRequest } from './support/fake-gitlab.js';
 import { run, start } from './support/run.js';
 
@@ -206,6 +208,43 @@ test('one image per branch: only images of dead branches lose their tags', async
     await run(gitlab, ['--tag', '{branch}:latest', '--delete']);
 
     assert.deepEqual(gitlab.tagsLeft('feature-dead'), []);
+});
+
+test('with {branch}:* a tag that starts with the name of a live branch keeps the whole image', async (context) => {
+    const gitlab = await start(context, {
+        images: [
+            image('web', ['main-1a2b3c4d', '99999999'], 1),
+            image('api', ['feature-new-menu-1a2b3c4d', '99999999'], 2),
+            image('old', ['mainland-1a2b3c4d'], 3),
+        ],
+        branches: [branch('main', { default: true }), branch('feature/new-menu')],
+        mergeRequests: [mergeRequest(1, 'web'), mergeRequest(2, 'api'), mergeRequest(3, 'old')],
+    });
+
+    const result = await run(gitlab, ['--tag', '{branch}:*', '--delete']);
+
+    assert.equal(result.row('web:99999999'), 'keep: image is not for one branch, it has the tag main-1a2b3c4d');
+    assert.equal(gitlab.tagsLeft('web').length, 2);
+    assert.equal(gitlab.tagsLeft('api').length, 2);
+    assert.deepEqual(gitlab.tagsLeft('old'), []);
+});
+
+test('the table works with more tags than a function can have arguments', async () => {
+    const tagNames = Array.from({ length: 200_000 }, (_, index) => `unknown-${index}`);
+    const lists = {
+        images: [{ id: 1, name: 'web', tagNames }],
+        branches: [],
+        gitTags: [],
+        protectedBranches: [],
+        mergeRequests: [],
+    };
+    const options = { patterns: [parseTagPattern('{branch}')], keepPatterns: [], minAge: 7, max: 100 };
+    let lines = 0;
+
+    const code = await sweep({ gitlab: {}, lists, options, now: 0, print: () => lines++ });
+
+    assert.equal(code, 0);
+    assert.ok(lines > tagNames.length);
 });
 
 test('--keep can name an image', async (context) => {
