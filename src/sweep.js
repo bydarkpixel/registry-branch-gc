@@ -119,8 +119,11 @@ function findLongestWord(slug) {
 }
 
 function createTable(rows, print) {
-    const tagWidth = Math.max(3, ...rows.map((row) => describeTag(row).length));
-    const matchWidth = Math.max(5, ...rows.map((row) => row.match.length));
+    const tagWidth = findWidth('TAG', rows.map(describeTag));
+    const matchWidth = findWidth(
+        'MATCH',
+        rows.map((row) => row.match),
+    );
 
     function printCells(tag, match, decision, reason) {
         print(`${tag.padEnd(tagWidth)}  ${match.padEnd(matchWidth)}  ${decision.padEnd(8)}  ${reason}`);
@@ -131,6 +134,11 @@ function createTable(rows, print) {
     }
 
     return (row) => printCells(describeTag(row), row.match, row.decision, row.reason);
+}
+
+/** `Math.max(...texts)` would fail with more than about 100,000 tags. */
+function findWidth(title, texts) {
+    return texts.reduce((width, text) => Math.max(width, text.length), title.length);
 }
 
 function describeTag({ image, name }) {
