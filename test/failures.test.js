@@ -59,6 +59,10 @@ test('answers that are not a complete list delete nothing', async (context) => {
         'an entry without a name': [{ status: 200, headers: { link }, body: [main, {}] }, /has no name/],
         'an empty list': [{ status: 200, headers: { link }, body: [] }, /no default branch/],
         'page links in a circle': [{ status: 200, headers: { link: circle }, body: [main] }, /in a circle/],
+        'a broken page link': [
+            { status: 200, headers: { link: '<http://[broken>; rel="next"' }, body: [main] },
+            /the link to the next page is not a URL/,
+        ],
         'no access': [{ status: 403, body: {} }, /no permission/],
         'an unknown project': [{ status: 404, body: {} }, /Not found/],
     };

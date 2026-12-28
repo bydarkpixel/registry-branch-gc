@@ -80,7 +80,7 @@ export function createGitLab({ url, token, project, wait }) {
             }
 
             items.push(...data);
-            search = findNextSearch(link);
+            search = findNextSearch(path, link);
         }
 
         return checkFields(path, items, fields);
@@ -172,10 +172,18 @@ function findWaitingTime(response, attempt) {
 }
 
 /** Uses only the query of the link, so that the token always goes to the configured address. */
-function findNextSearch(link) {
+function findNextSearch(path, link) {
     const next = link?.match(/<([^>]*)>\s*;\s*rel="?next"?/);
 
-    return next ? new URL(next[1], 'http://localhost').searchParams.toString() : undefined;
+    if (!next) {
+        return undefined;
+    }
+
+    if (!URL.canParse(next[1], 'http://localhost')) {
+        throw new GitLabError(`GET ${path}: the link to the next page is not a URL.`);
+    }
+
+    return new URL(next[1], 'http://localhost').searchParams.toString();
 }
 
 function withoutQuery(path) {
