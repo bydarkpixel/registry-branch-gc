@@ -17,10 +17,8 @@ There is nothing to install. You need Node 22 or newer and git:
 ```sh
 export GITLAB_TOKEN=... # see "Token"
 
-npx github:bydarkpixel/registry-branch-gc#v0.1.1 --url https://gitlab.example.com --project group/app --tag "{branch}"
+npx registry-branch-gc --url https://gitlab.example.com --project group/app --tag "{branch}"
 ```
-
-npm 12 and newer do not run packages from GitHub without your permission. Add `--allow-git=root` directly after `npx`.
 
 ## Say how your tags are named
 
@@ -94,7 +92,7 @@ The token is never printed, and it goes only to the address in `--url`. Redirect
 
     ```yaml
     include:
-      - remote: https://raw.githubusercontent.com/bydarkpixel/registry-branch-gc/v0.1.1/templates/registry-branch-gc.yml
+      - remote: https://raw.githubusercontent.com/bydarkpixel/registry-branch-gc/v0.1.2/templates/registry-branch-gc.yml
         inputs:
           tags: '{branch} mr-{mr}'
     ```

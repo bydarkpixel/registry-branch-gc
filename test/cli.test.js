@@ -69,7 +69,9 @@ async function runTemplate(inputs, env) {
         return value;
     });
     const job = parse(body)['registry-branch-gc'];
-    const script = job.script.join('\n').replace(/npx .*?\.tar\.gz/, `"${process.execPath}" "${executable}"`);
+    const script = job.script
+        .join('\n')
+        .replace(/npx --yes registry-branch-gc@[\d.]+/, `"${process.execPath}" "${executable}"`);
 
     return { job, ...(await execute('sh', ['-c', script], env)) };
 }
@@ -85,7 +87,7 @@ test('the CI template is a dry run in schedules only, and deletes with delete: t
     const dryRun = await runTemplate(inputs, env);
 
     assert.deepEqual(dryRun.job.rules, [{ if: '$CI_PIPELINE_SOURCE == "schedule"' }]);
-    assert.ok(dryRun.job.script.at(-1).includes(`/refs/tags/v${version}.tar.gz `));
+    assert.ok(dryRun.job.script.at(-1).includes(` registry-branch-gc@${version} `));
     assert.equal(dryRun.code, 0);
     assert.match(dryRun.stdout, /2 delete, 2 keep.*\n.*Dry run/);
     assert.equal(gitlab.tagsLeft().length, 4);
