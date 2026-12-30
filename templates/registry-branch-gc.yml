@@ -33,8 +33,7 @@ registry-branch-gc:
     - if [ "$[[ inputs.delete ]]" = "true" ]; then set -- --delete; else set --; fi
     - if [ -n "$[[ inputs.keep ]]" ]; then set -- "$@" --keep "$[[ inputs.keep ]]"; fi
     - >-
-      npx --yes --allow-remote=root
-      https://github.com/bydarkpixel/registry-branch-gc/archive/refs/tags/v0.1.1.tar.gz
+      npx --yes registry-branch-gc@0.1.2
       --tag "$[[ inputs.tags ]]"
       --min-age "$[[ inputs.min_age ]]"
       --max "$[[ inputs.max ]]"
